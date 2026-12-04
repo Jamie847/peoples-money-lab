@@ -46,15 +46,16 @@ test('Fixture: while ON, a published 1.000 releases; 1.001 stays on', () => {
 });
 test('Fixture: missing or invalid reading while ON holds B*, offers up to it, never raises it', () => {
   const start = on('25');
-  for (const r of [miss('a'), {kind: 'stale', date: 'a'}, {kind: 'invalid', date: 'a'}, {kind: 'available', gapMilli: 3.5, date: 'a'}, null]) {
+  for (const r of [miss('a'), {kind: 'stale', date: 'a'}, {kind: 'invalid', date: 'a'}, {kind: 'available', gapMilli: 3.5, date: 'a'}, {kind: 'bogus', date: 'a'}]) {
     const s = step(start, r, {...ctx, outstandingAfterMaturities: '10'});
-    assert.equal(s.row, 10); assert.deepEqual(s.next, start); assert.equal(s.offerTarget, '25'); assert.equal(s.offer, '15');
+    assert.equal(s.row, 10); assert.equal(s.next.state, 'ON'); assert.equal(s.next.bstar, '25');
+    assert.equal(s.offerTarget, '25'); assert.equal(s.offer, '15');
   }
 });
 test('Invalid readings behave like missing ones for the brake (rows 3, 6, 7)', () => {
-  const bad = {kind: 'available', gapMilli: '3500', date: 'x'}; // not an integer: invalid
-  assert.equal(step(OFF, bad, ctx).row, 3);
-  assert.deepEqual(rows(run(OFF, [hi('a'), bad, bad], ctx)), [1, 6, 7]);
+  const bad = d => ({kind: 'available', gapMilli: '3500', date: d}); // not an integer: invalid
+  assert.equal(step(OFF, bad('x'), ctx).row, 3);
+  assert.deepEqual(rows(run(OFF, [hi('a'), bad('b'), bad('c')], ctx)), [1, 6, 7]);
 });
 test('B* = 1% of R + min(lambda x gap x M, 3% of M); offers are netted against maturities', () => {
   assert.ok(brakeTarget({R: '1000', M: '900', gapMilli: 5000}).eq('32.5'));   // 10 + 22.5
@@ -160,12 +161,45 @@ test('Status: every input pattern returns exactly one explicit status', () => {
   assert.equal(quarterlySignal({window: win(['2027-01', '2027-02', '2027-03']), base: null, trend: '0.02'}).reason, 'PRICE_ANCHOR_UNDECIDED');
   assert.equal(quarterlySignal({window: win(['2027-01', '2027-02', '2027-03']), base, trend: 'abc'}).reason, 'TREND_INVALID');
 });
-test('Status: no issuance before a first verified target; a later gap carries the last verified one', () => {
-  assert.equal(quarterlySignal({window: null, base, trend: '0.02'}).issuanceAllowed, false);
-  const carried = quarterlySignal({window: null, base, trend: '0.02', lastVerified: {target: '100'}});
-  assert.equal(carried.issuanceAllowed, true); assert.deepEqual(carried.carried, {target: '100'});
+test('Fixture: bad data keeps the last verified target and honors payments already authorized, but authorizes no new money', () => {
+  const first = quarterlySignal({window: null, base, trend: '0.02'});
+  assert.equal(first.carriesTarget, false); assert.equal(first.newAuthorization, 'NOT_ALLOWED');
+  for (const input of [
+    {window: null},
+    {window: win(['2027-01', '2027-02', '2027-03']), previousWindowKey: '2027-01,2027-02,2027-03'},
+    {window: win(['2027-01', '2027-03', '2027-04'])},
+    {window: win(['2027-01', '2027-02', '2027-03']), base: null},
+  ]) {
+    const r = quarterlySignal({base, trend: '0.02', lastVerified: {target: '100'}, ...input});
+    assert.notEqual(r.status, 'OK');
+    assert.equal(r.carriesTarget, true); assert.deepEqual(r.carried, {target: '100'});
+    assert.equal(r.newAuthorization, 'NOT_ALLOWED'); assert.equal(r.honorsAuthorizedPayments, true);
+  }
+  const ok = quarterlySignal({window: win(['2027-01', '2027-02', '2027-03']), base, trend: '0.02', lastVerified: {target: '100'}});
+  assert.equal(ok.newAuthorization, 'ALLOWED');
+});
+test('Fixture: malformed inputs return a status instead of throwing (G11 is total)', () => {
+  const w = win(['2027-01', '2027-02', '2027-03']);
+  assert.equal(quarterlySignal({window: w, base, trend: '0.02', lambda: 'abc'}).reason, 'LAMBDA_INVALID');
+  assert.equal(quarterlySignal({window: w, base, trend: '0.02', lambda: '0'}).reason, 'LAMBDA_INVALID');
+  assert.equal(quarterlySignal({window: {months: [1, 2, 3], cpi: [1, 1, 1], pce: [1, 1, 1]}, base, trend: '0.02'}).status, 'INVALID_INPUT');
+  assert.equal(quarterlySignal({window: {months: ['2027-01', '2027-02', '2027-03'], cpi: [{}, [], null], pce: ['1', '1', '1']}, base, trend: '0.02'}).status, 'INVALID_INPUT');
+  assert.equal(quarterlySignal().status, 'POLICY_UNDEFINED');
+  assert.equal(quarterlySignal(null).status, 'POLICY_UNDEFINED');
+  assert.equal(quarterlySignal(42).status, 'POLICY_UNDEFINED');
+  const getterBomb = {get base() { throw new Error('boom'); }};
+  assert.equal(quarterlySignal(getterBomb).status, 'INVALID_INPUT');
 });
 test('Status feeds the brake: a stale window is not a new brake reading', () => {
   const st = quarterlySignal({window: win(['2027-01', '2027-02', '2027-03']), previousWindowKey: '2027-01,2027-02,2027-03', base, trend: '0.02'});
-  assert.equal(step(armed('a', 0), st.reading, ctx).row, 6);
+  assert.equal(step(armed('2027-01-15', 0), st.reading, ctx).row, 6);
+});
+test('Fixture: one high reading can never count twice (repeated or earlier dates are rejected)', () => {
+  const s = run(OFF, [hi('2027-01-15'), hi('2027-01-15')], ctx);
+  assert.deepEqual(rows(s), [1, 0]); assert.equal(s[1].rejected, true); assert.equal(s[1].note, 'DATE_NOT_AFTER_LAST_DECISION');
+  assert.equal(s.at(-1).next.state, 'ARMED');
+  const back = run(OFF, [hi('2027-04-15'), hi('2027-01-15')], ctx);
+  assert.equal(back[1].rejected, true); assert.equal(back.at(-1).next.state, 'ARMED');
+  assert.equal(step(OFF, {kind: 'available', gapMilli: 3500}, ctx).note, 'DECISION_DATE_REQUIRED');
+  assert.equal(step(on('20', '2027-04-15'), miss('2027-04-15'), ctx).rejected, true);
 });
