@@ -47,6 +47,7 @@ Ordinary issuance fills a measured quarterly shortfall to a nondecreasing path. 
 - [`docs/methods.md`](docs/methods.md): assumptions, timing and scope.
 - [`docs/claims-to-tests.md`](docs/claims-to-tests.md): what supports each narrow claim.
 - [`docs/policy-gaps.md`](docs/policy-gaps.md): what the software refuses to decide for policymakers.
+- [`docs/test-bench.md`](docs/test-bench.md): **Money Rule Test Bench (draft v0.3.1)**: reference code and boundary tests for the brake state machine, issuance authorization, exact numerics and explicit statuses, pending outside referee review. No proofs or historical replay yet.
 
 The nine annual examples match a frozen earlier synthetic diagnostic under low, central and high migration assumptions. Generated 10-year and 25-year paths vary the order and size of accounting operations; they are **not sampled economic futures**. Rejected operations do not alter the ledger. Some applied operations can nonetheless reveal policy violations, such as an excessively expensive bill auction.
 
