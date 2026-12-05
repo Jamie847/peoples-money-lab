@@ -1,0 +1,38 @@
+{
+ "release_id": "BLS-CPI-2026-10",
+ "agency": "BLS",
+ "release": "Consumer Price Index, October 2026",
+ "note": "Captured for the fixture after release day, so it is marked recovered_later and held. The scheduled time was not taken from the BLS calendar for this fixture.",
+ "scheduled_release_time_utc": null,
+ "release_day_window_hours": 6,
+ "files": [
+  {"name": "cpi_summary.html", "url": "https://www.bls.gov/news.release/cpi.nr0.htm"},
+  {"name": "cpi_release.pdf", "url": "https://www.bls.gov/news.release/pdf/cpi.pdf"},
+  {"name": "api_cpi_u.json", "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/", "method": "POST",
+   "json_body": {"seriesid": ["CUSR0000SA0", "CUUR0000SA0"]}}
+ ],
+ "reference_period": {"type": "text_match", "file": "cpi_summary.html", "pattern": "CONSUMER PRICE INDEX - ([A-Z]+ \\d{4})", "expect": "OCTOBER 2026"},
+ "release_time": {"type": "release_time_eastern", "file": "cpi_summary.html",
+  "pattern": "(?<time>\\d{1,2}:\\d{2} [ap]\\.m\\.) \\(ET\\) [A-Za-z]+, (?<date>[A-Za-z]+ \\d{1,2}, \\d{4})"},
+ "measures": {
+  "cpi_u_sa_index_2026_10": {"type": "bls_api_value", "file": "api_cpi_u.json", "series": "CUSR0000SA0", "period": "2026-M10", "units": "index, 1982-84=100, seasonally adjusted"},
+  "cpi_u_sa_index_2026_09": {"type": "bls_api_value", "file": "api_cpi_u.json", "series": "CUSR0000SA0", "period": "2026-M09", "units": "index, 1982-84=100, seasonally adjusted"},
+  "cpi_u_nsa_index_2025_10": {"type": "bls_api_value", "file": "api_cpi_u.json", "series": "CUUR0000SA0", "period": "2025-M10", "units": "index, 1982-84=100, not seasonally adjusted", "required": false,
+   "note": "BLS did not publish an October 2025 index; the API returns a dash. Recorded as not published, never as zero."},
+  "cpi_u_sa_pct_mom_table_a": {"type": "html_table_cell", "file": "cpi_summary.html", "caption_starts": "Table A.", "row": "All items", "col": 7,
+   "header": {"row": 1, "col": 6, "text": "Oct. 2026"}, "units": "percent change from preceding month, seasonally adjusted"},
+  "cpi_u_nsa_pct_12mo_table_a": {"type": "html_table_cell", "file": "cpi_summary.html", "caption_starts": "Table A.", "row": "All items", "col": 8, "required": false,
+   "units": "percent change over 12 months, not seasonally adjusted", "note": "Shown as a dash in this release because the October 2025 index was not published."},
+  "cpi_u_sa_pct_mom_headline": {"type": "text_number", "file": "cpi_summary.html",
+   "pattern": "\\(CPI-U\\) (?<verb>increased|rose|decreased|fell|declined|was unchanged) ?(?<num>\\d+\\.\\d+)? ?percent on a seasonally adjusted basis in October",
+   "units": "percent change from preceding month, seasonally adjusted"}
+ },
+ "derived": {
+  "cpi_u_sa_pct_mom_from_api": {"type": "pct_change", "current": "cpi_u_sa_index_2026_10", "prior": "cpi_u_sa_index_2026_09", "decimals": 1,
+   "units": "percent change from preceding month, seasonally adjusted"}
+ },
+ "cross_checks": [
+  {"name": "API index levels vs Table A", "a": "cpi_u_sa_pct_mom_from_api", "b": "cpi_u_sa_pct_mom_table_a", "tolerance": 0},
+  {"name": "Release text vs Table A", "a": "cpi_u_sa_pct_mom_headline", "b": "cpi_u_sa_pct_mom_table_a", "tolerance": 0}
+ ]
+}

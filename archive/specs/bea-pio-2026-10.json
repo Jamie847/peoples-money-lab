@@ -1,0 +1,37 @@
+{
+ "release_id": "BEA-PIO-2026-10",
+ "agency": "BEA",
+ "release": "Personal Income and Outlays, October 2026",
+ "note": "Captured for the fixture after release day, so it is marked recovered_later and held. The scheduled time was not taken from the BEA calendar for this fixture.",
+ "scheduled_release_time_utc": null,
+ "release_day_window_hours": 6,
+ "files": [
+  {"name": "release_page.html", "url": "https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026"},
+  {"name": "pi1026.pdf", "url": "https://www.bea.gov/sites/default/files/2026-11/pi1026.pdf"},
+  {"name": "pi1026-hist.xlsx", "url": "https://www.bea.gov/sites/default/files/2026-11/pi1026-hist.xlsx"}
+ ],
+ "reference_period": {"type": "text_match", "file": "release_page.html", "pattern": "Personal Income and Outlays, ([A-Z][a-z]+ \\d{4})", "expect": "October 2026"},
+ "release_time": {"type": "release_time_eastern", "file": "release_page.html",
+  "pattern": "EMBARGOED UNTIL RELEASE AT (?<time>\\d{1,2}:\\d{2} [ap]\\.m\\.) E[SD]T, [A-Za-z]+, (?<date>[A-Za-z]+ \\d{1,2}, \\d{4})"},
+ "measures": {
+  "pce_price_pct_mom_table": {"type": "xlsx_label_path", "file": "pi1026-hist.xlsx", "sheet": "pi-hist",
+   "labels": ["Chain-type price indexes", "Percent change from preceding month:", "PCE"], "column": "B", "decimals": 1,
+   "units": "percent change from preceding month"},
+  "pce_price_pct_12mo_table": {"type": "xlsx_label_path", "file": "pi1026-hist.xlsx", "sheet": "pi-hist",
+   "labels": ["Chain-type price indexes", "Percent change from month one year ago:", "PCE"], "column": "B", "decimals": 1,
+   "units": "percent change from month one year ago"},
+  "core_pce_price_pct_12mo_table": {"type": "xlsx_label_path", "file": "pi1026-hist.xlsx", "sheet": "pi-hist",
+   "labels": ["Chain-type price indexes", "Percent change from month one year ago:", "PCE, excluding food and energy"], "column": "B", "decimals": 1,
+   "units": "percent change from month one year ago"},
+  "pce_price_pct_mom_page": {"type": "text_number", "file": "release_page.html",
+   "pattern": "From the preceding month, the PCE price index for October (?<verb>increased|decreased|was unchanged) ?(?<num>\\d+\\.\\d+)? ?percent",
+   "units": "percent change from preceding month"},
+  "pce_price_pct_12mo_page": {"type": "text_number", "file": "release_page.html",
+   "pattern": "From the same month one year ago, the PCE price index for October (?<verb>increased|decreased|was unchanged) ?(?<num>\\d+\\.\\d+)? ?percent",
+   "units": "percent change from month one year ago"}
+ },
+ "cross_checks": [
+  {"name": "Release page vs historical-comparisons table (month)", "a": "pce_price_pct_mom_page", "b": "pce_price_pct_mom_table", "tolerance": 0},
+  {"name": "Release page vs historical-comparisons table (12 months)", "a": "pce_price_pct_12mo_page", "b": "pce_price_pct_12mo_table", "tolerance": 0}
+ ]
+}

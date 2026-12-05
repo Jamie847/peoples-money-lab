@@ -5,3 +5,4 @@ coverage/
 reports/
 *.xlsx
 *.zip
+!archive/fixtures/**/*.xlsx

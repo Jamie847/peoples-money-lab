@@ -1,0 +1,323 @@
+{
+ "schema": "pml-release-capture/0.1",
+ "release_id": "BLS-CPI-2026-10",
+ "agency": "BLS",
+ "release": "Consumer Price Index, October 2026",
+ "reference_period": "OCTOBER 2026",
+ "capture_id": "20261205T025126Z-b64a4dfb",
+ "official_release_time_utc": "2026-11-10T13:30:00Z",
+ "official_release_time_source": {
+  "status": "ok",
+  "value": "2026-11-10T13:30:00Z",
+  "raw": "8:30 a.m. (ET) Tuesday, November 10, 2026",
+  "units": null,
+  "source": {
+   "type": "release_time_eastern",
+   "file": "cpi_summary.html",
+   "pattern": "(?<time>\\d{1,2}:\\d{2} [ap]\\.m\\.) \\(ET\\) [A-Za-z]+, (?<date>[A-Za-z]+ \\d{1,2}, \\d{4})"
+  }
+ },
+ "scheduled_release_time_utc": null,
+ "schedule_slip_minutes": null,
+ "first_fetch_utc": "2026-12-05T02:51:26Z",
+ "last_fetch_utc": "2026-12-05T02:51:26Z",
+ "hours_after_release": 589.36,
+ "release_day_window_hours": 6,
+ "recovered_later": true,
+ "relation": {
+  "kind": "first_capture"
+ },
+ "files": [
+  {
+   "file": "cpi_summary.html",
+   "url": "https://www.bls.gov/news.release/cpi.nr0.htm",
+   "method": "GET",
+   "http_status": 200,
+   "content_type": "text/html",
+   "bytes": 90164,
+   "sha256": "5064f7c62663ad2712a5ae01f923dbf3cb017aa45282c9abaea198f56c16d7d8",
+   "fetched_at_utc": "2026-12-05T02:51:26Z"
+  },
+  {
+   "file": "cpi_release.pdf",
+   "url": "https://www.bls.gov/news.release/pdf/cpi.pdf",
+   "method": "GET",
+   "http_status": 200,
+   "content_type": "application/pdf",
+   "bytes": 676499,
+   "sha256": "672b52eacbae894c83c7400b5a6c7af734d47766631ae16745e6049e56c80601",
+   "fetched_at_utc": "2026-12-05T02:51:26Z"
+  },
+  {
+   "file": "api_cpi_u.json",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+   "method": "POST",
+   "http_status": 200,
+   "content_type": "application/json",
+   "bytes": 6320,
+   "sha256": "dbef3e164ff1497377faf941ae4762558991bc3b5a4be5a0686bb394211183ac",
+   "fetched_at_utc": "2026-12-05T02:51:26Z"
+  }
+ ],
+ "extraction": {
+  "extractor": "archive/lib.mjs",
+  "extractor_sha256": "f360cfa80343a5984c25f8b3c7866f910f2430bd226489ffd09e525647ea429f",
+  "spec": {
+   "release_id": "BLS-CPI-2026-10",
+   "agency": "BLS",
+   "release": "Consumer Price Index, October 2026",
+   "note": "Captured for the fixture after release day, so it is marked recovered_later and held. The scheduled time was not taken from the BLS calendar for this fixture.",
+   "scheduled_release_time_utc": null,
+   "release_day_window_hours": 6,
+   "files": [
+    {
+     "name": "cpi_summary.html",
+     "url": "https://www.bls.gov/news.release/cpi.nr0.htm"
+    },
+    {
+     "name": "cpi_release.pdf",
+     "url": "https://www.bls.gov/news.release/pdf/cpi.pdf"
+    },
+    {
+     "name": "api_cpi_u.json",
+     "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+     "method": "POST",
+     "json_body": {
+      "seriesid": [
+       "CUSR0000SA0",
+       "CUUR0000SA0"
+      ]
+     }
+    }
+   ],
+   "reference_period": {
+    "type": "text_match",
+    "file": "cpi_summary.html",
+    "pattern": "CONSUMER PRICE INDEX - ([A-Z]+ \\d{4})",
+    "expect": "OCTOBER 2026"
+   },
+   "release_time": {
+    "type": "release_time_eastern",
+    "file": "cpi_summary.html",
+    "pattern": "(?<time>\\d{1,2}:\\d{2} [ap]\\.m\\.) \\(ET\\) [A-Za-z]+, (?<date>[A-Za-z]+ \\d{1,2}, \\d{4})"
+   },
+   "measures": {
+    "cpi_u_sa_index_2026_10": {
+     "type": "bls_api_value",
+     "file": "api_cpi_u.json",
+     "series": "CUSR0000SA0",
+     "period": "2026-M10",
+     "units": "index, 1982-84=100, seasonally adjusted"
+    },
+    "cpi_u_sa_index_2026_09": {
+     "type": "bls_api_value",
+     "file": "api_cpi_u.json",
+     "series": "CUSR0000SA0",
+     "period": "2026-M09",
+     "units": "index, 1982-84=100, seasonally adjusted"
+    },
+    "cpi_u_nsa_index_2025_10": {
+     "type": "bls_api_value",
+     "file": "api_cpi_u.json",
+     "series": "CUUR0000SA0",
+     "period": "2025-M10",
+     "units": "index, 1982-84=100, not seasonally adjusted",
+     "required": false,
+     "note": "BLS did not publish an October 2025 index; the API returns a dash. Recorded as not published, never as zero."
+    },
+    "cpi_u_sa_pct_mom_table_a": {
+     "type": "html_table_cell",
+     "file": "cpi_summary.html",
+     "caption_starts": "Table A.",
+     "row": "All items",
+     "col": 7,
+     "header": {
+      "row": 1,
+      "col": 6,
+      "text": "Oct. 2026"
+     },
+     "units": "percent change from preceding month, seasonally adjusted"
+    },
+    "cpi_u_nsa_pct_12mo_table_a": {
+     "type": "html_table_cell",
+     "file": "cpi_summary.html",
+     "caption_starts": "Table A.",
+     "row": "All items",
+     "col": 8,
+     "required": false,
+     "units": "percent change over 12 months, not seasonally adjusted",
+     "note": "Shown as a dash in this release because the October 2025 index was not published."
+    },
+    "cpi_u_sa_pct_mom_headline": {
+     "type": "text_number",
+     "file": "cpi_summary.html",
+     "pattern": "\\(CPI-U\\) (?<verb>increased|rose|decreased|fell|declined|was unchanged) ?(?<num>\\d+\\.\\d+)? ?percent on a seasonally adjusted basis in October",
+     "units": "percent change from preceding month, seasonally adjusted"
+    }
+   },
+   "derived": {
+    "cpi_u_sa_pct_mom_from_api": {
+     "type": "pct_change",
+     "current": "cpi_u_sa_index_2026_10",
+     "prior": "cpi_u_sa_index_2026_09",
+     "decimals": 1,
+     "units": "percent change from preceding month, seasonally adjusted"
+    }
+   },
+   "cross_checks": [
+    {
+     "name": "API index levels vs Table A",
+     "a": "cpi_u_sa_pct_mom_from_api",
+     "b": "cpi_u_sa_pct_mom_table_a",
+     "tolerance": 0
+    },
+    {
+     "name": "Release text vs Table A",
+     "a": "cpi_u_sa_pct_mom_headline",
+     "b": "cpi_u_sa_pct_mom_table_a",
+     "tolerance": 0
+    }
+   ]
+  },
+  "reference": {
+   "status": "ok",
+   "value": "OCTOBER 2026",
+   "raw": "CONSUMER PRICE INDEX - OCTOBER 2026",
+   "units": null,
+   "source": {
+    "type": "text_match",
+    "file": "cpi_summary.html",
+    "pattern": "CONSUMER PRICE INDEX - ([A-Z]+ \\d{4})",
+    "expect": "OCTOBER 2026"
+   }
+  },
+  "values": {
+   "cpi_u_sa_index_2026_10": {
+    "status": "ok",
+    "value": 337.476,
+    "raw": "337.476",
+    "units": "index, 1982-84=100, seasonally adjusted",
+    "source": {
+     "type": "bls_api_value",
+     "file": "api_cpi_u.json",
+     "series": "CUSR0000SA0",
+     "period": "2026-M10"
+    }
+   },
+   "cpi_u_sa_index_2026_09": {
+    "status": "ok",
+    "value": 336.298,
+    "raw": "336.298",
+    "units": "index, 1982-84=100, seasonally adjusted",
+    "source": {
+     "type": "bls_api_value",
+     "file": "api_cpi_u.json",
+     "series": "CUSR0000SA0",
+     "period": "2026-M09"
+    }
+   },
+   "cpi_u_nsa_index_2025_10": {
+    "status": "not_published",
+    "value": null,
+    "raw": "-",
+    "units": "index, 1982-84=100, not seasonally adjusted",
+    "source": {
+     "type": "bls_api_value",
+     "file": "api_cpi_u.json",
+     "series": "CUUR0000SA0",
+     "period": "2025-M10"
+    }
+   },
+   "cpi_u_sa_pct_mom_table_a": {
+    "status": "ok",
+    "value": 0.4,
+    "raw": "0.4",
+    "units": "percent change from preceding month, seasonally adjusted",
+    "source": {
+     "type": "html_table_cell",
+     "file": "cpi_summary.html",
+     "caption_starts": "Table A.",
+     "row": "All items",
+     "col": 7,
+     "header": {
+      "row": 1,
+      "col": 6,
+      "text": "Oct. 2026"
+     }
+    }
+   },
+   "cpi_u_nsa_pct_12mo_table_a": {
+    "status": "not_published",
+    "value": null,
+    "raw": "-",
+    "units": "percent change over 12 months, not seasonally adjusted",
+    "source": {
+     "type": "html_table_cell",
+     "file": "cpi_summary.html",
+     "caption_starts": "Table A.",
+     "row": "All items",
+     "col": 8
+    }
+   },
+   "cpi_u_sa_pct_mom_headline": {
+    "status": "ok",
+    "value": 0.4,
+    "raw": "(CPI-U) increased 0.4 percent on a seasonally adjusted basis in October",
+    "units": "percent change from preceding month, seasonally adjusted",
+    "source": {
+     "type": "text_number",
+     "file": "cpi_summary.html",
+     "pattern": "\\(CPI-U\\) (?<verb>increased|rose|decreased|fell|declined|was unchanged) ?(?<num>\\d+\\.\\d+)? ?percent on a seasonally adjusted basis in October"
+    }
+   },
+   "cpi_u_sa_pct_mom_from_api": {
+    "status": "ok",
+    "value": 0.4,
+    "units": "percent change from preceding month, seasonally adjusted",
+    "source": {
+     "type": "pct_change",
+     "from": [
+      "cpi_u_sa_index_2026_10",
+      "cpi_u_sa_index_2026_09"
+     ],
+     "decimals": 1
+    }
+   }
+  },
+  "cross_checks": [
+   {
+    "name": "API index levels vs Table A",
+    "a": "cpi_u_sa_pct_mom_from_api",
+    "b": "cpi_u_sa_pct_mom_table_a",
+    "tolerance": 0,
+    "a_value": 0.4,
+    "b_value": 0.4,
+    "gap": 0,
+    "result": "agree"
+   },
+   {
+    "name": "Release text vs Table A",
+    "a": "cpi_u_sa_pct_mom_headline",
+    "b": "cpi_u_sa_pct_mom_table_a",
+    "tolerance": 0,
+    "a_value": 0.4,
+    "b_value": 0.4,
+    "gap": 0,
+    "result": "agree"
+   }
+  ]
+ },
+ "admission": {
+  "status": "held_for_human_review",
+  "reasons": [
+   "recovered later: fetched more than 6 hours after the official release time, so this capture cannot show what was published on release day"
+  ],
+  "rule": "A1: admit only a release-day capture whose required values were all read, whose cross-checks all agree, and which is the first capture of its release. Hold everything else for a recorded human decision."
+ },
+ "limits": [
+  "A SHA-256 fingerprint shows these bytes have not changed since the fingerprint was recorded. It does not show they are what the agency served.",
+  "A Bitcoin timestamp, if added, shows the manifest existed no later than its block. It does not show the manifest existed earlier, or that the files are genuine.",
+  "Showing the files are genuine needs an independent witness: a second archive, the agency's own later record, or another party's capture of the same release.",
+  "recovered_later means the files were fetched after the release-day window. They may differ from what was first published."
+ ]
+}
